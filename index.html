@@ -1,0 +1,2352 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>รายรับรายจ่าย NADAYA</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 0;
+            margin: 0;
+        }
+        
+        .app-container {
+            display: flex;
+            height: 100vh;
+            flex-direction: column;
+        }
+        
+        /* ============ HEADER ============ */
+        .header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            text-align: center;
+            box-shadow: 0 8px 30px rgba(0,0,0,0.2);
+            animation: slideDown 0.5s ease-out;
+            z-index: 10;
+        }
+        
+        .header h1 {
+            font-size: 1.8em;
+            margin: 0;
+            text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+            font-weight: 700;
+        }
+        
+        @keyframes slideDown {
+            from {
+                transform: translateY(-100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        /* ============ NAVIGATION TABS ============ */
+        .nav-tabs {
+            display: flex;
+            gap: 0;
+            background: white;
+            border-bottom: 3px solid #667eea;
+            overflow-x: auto;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            animation: slideUp 0.5s ease-out 0.1s backwards;
+            z-index: 9;
+        }
+        
+        @keyframes slideUp {
+            from {
+                transform: translateY(100%);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+        
+        .nav-tab {
+            flex: 1;
+            padding: 12px 16px;
+            background: white;
+            border: none;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.95em;
+            color: #666;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            white-space: nowrap;
+            border-bottom: 3px solid transparent;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .nav-tab::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            z-index: -1;
+            transition: left 0.3s ease-out;
+        }
+        
+        .nav-tab:hover {
+            transform: translateY(-2px);
+        }
+        
+        .nav-tab.active {
+            color: white;
+            border-bottom-color: #667eea;
+        }
+        
+        .nav-tab.active::before {
+            left: 0;
+        }
+        
+        .nav-tab:active {
+            transform: scale(0.98);
+        }
+        
+        /* ============ MAIN CONTENT ============ */
+        .main-content {
+            flex: 1;
+            overflow-y: auto;
+            padding: 0;
+            background: #f5f5f5;
+        }
+        
+        .page {
+            display: none;
+            padding: 20px;
+            animation: fadeIn 0.4s ease-out;
+            min-height: 100%;
+        }
+        
+        .page.active {
+            display: block;
+        }
+        
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+        
+        .page-title {
+            font-size: 1.8em;
+            color: #333;
+            margin-bottom: 25px;
+            font-weight: 700;
+            animation: slideLeft 0.4s ease-out;
+        }
+        
+        @keyframes slideLeft {
+            from {
+                transform: translateX(-30px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+        
+        /* ============ FORM SECTION ============ */
+        .form-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            margin-bottom: 20px;
+            border: 1px solid rgba(102, 126, 234, 0.1);
+            animation: scaleUp 0.4s ease-out;
+            backdrop-filter: blur(10px);
+        }
+        
+        @keyframes scaleUp {
+            from {
+                transform: scale(0.95);
+                opacity: 0;
+            }
+            to {
+                transform: scale(1);
+                opacity: 1;
+            }
+        }
+        
+        .form-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.4em;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .form-group {
+            margin-bottom: 18px;
+            animation: slideLeft 0.4s ease-out;
+            animation-fill-mode: both;
+        }
+        
+        .form-group:nth-child(1) { animation-delay: 0.05s; }
+        .form-group:nth-child(2) { animation-delay: 0.1s; }
+        .form-group:nth-child(3) { animation-delay: 0.15s; }
+        .form-group:nth-child(4) { animation-delay: 0.2s; }
+        .form-group:nth-child(5) { animation-delay: 0.25s; }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            color: #555;
+            font-weight: 600;
+            font-size: 0.95em;
+        }
+        
+        .form-group input,
+        .form-group select,
+        .form-group textarea {
+            width: 100%;
+            padding: 14px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            font-size: 1em;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            background: white;
+            font-family: inherit;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .form-group input::before,
+        .form-group select::before,
+        .form-group textarea::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s ease-out;
+            z-index: 1;
+        }
+        
+        .form-group input:hover,
+        .form-group select:hover,
+        .form-group textarea:hover {
+            border-color: #667eea;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .form-group input:focus,
+        .form-group select:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+            transform: translateY(-2px);
+        }
+        
+        .form-group input:focus::before,
+        .form-group select:focus::before,
+        .form-group textarea:focus::before {
+            left: 100%;
+        }
+        
+        .form-group select {
+            appearance: none;
+            padding-right: 40px;
+            background-image: url('data:image/svg+xml;utf8,<svg fill="%23667eea" height="24" viewBox="0 0 24 24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 10l5 5 5-5z"/></svg>');
+            background-repeat: no-repeat;
+            background-position: right 12px center;
+            background-size: 20px;
+            cursor: pointer;
+            padding-left: 14px;
+            padding-top: 14px;
+            padding-bottom: 14px;
+        }
+        
+        .form-group select option {
+            padding: 12px;
+            background: white;
+            color: #333;
+            font-weight: 500;
+        }
+        
+        .form-group select option:checked {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            font-weight: 600;
+        }
+        
+        .form-group select option:hover {
+            background: rgba(102, 126, 234, 0.1);
+        }
+        
+        .form-group select::-webkit-scrollbar {
+            width: 10px;
+        }
+        
+        .form-group select::-webkit-scrollbar-track {
+            background: #f1f1f1;
+        }
+        
+        .form-group select::-webkit-scrollbar-thumb {
+            background: #667eea;
+            border-radius: 5px;
+        }
+        
+        .form-group select::-webkit-scrollbar-thumb:hover {
+            background: #5568d3;
+        }
+        
+        .type-buttons {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 20px;
+        }
+        
+        .type-btn {
+            flex: 1;
+            padding: 14px;
+            border: 2px solid #ddd;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.95em;
+        }
+        
+        .type-btn.income.active {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            border-color: #059669;
+            box-shadow: 0 8px 20px rgba(16, 185, 129, 0.3);
+            transform: translateY(-3px);
+        }
+        
+        .type-btn.expense.active {
+            background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+            color: white;
+            border-color: #dc2626;
+            box-shadow: 0 8px 20px rgba(239, 68, 68, 0.3);
+            transform: translateY(-3px);
+        }
+        
+        .type-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+        
+        .type-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .btn-group {
+            display: flex;
+            gap: 12px;
+            margin-top: 25px;
+        }
+        
+        button {
+            flex: 1;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            font-size: 0.95em;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .btn-submit {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.3);
+        }
+        
+        .btn-submit:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
+        }
+        
+        .btn-submit:active {
+            transform: scale(0.98);
+        }
+        
+        .btn-reset {
+            background: #e5e7eb;
+            color: #333;
+        }
+        
+        .btn-reset:hover {
+            background: #d1d5db;
+            transform: translateY(-2px);
+        }
+        
+        .btn-delete {
+            background: #ef4444;
+            color: white;
+            padding: 8px 12px;
+            font-size: 0.85em;
+            box-shadow: 0 4px 12px rgba(239, 68, 68, 0.2);
+        }
+        
+        .btn-delete:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(239, 68, 68, 0.3);
+        }
+        
+        .btn-delete:active {
+            transform: scale(0.95);
+        }
+        
+        /* ============ SUMMARY SECTION ============ */
+        .summary-section {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 10px 30px rgba(102, 126, 234, 0.2);
+            animation: scaleUp 0.4s ease-out;
+        }
+        
+        .summary-title {
+            font-size: 1.3em;
+            margin-bottom: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            font-weight: 700;
+        }
+        
+        /* ============ CUSTOM DATE PICKER ============ */
+        .custom-date-picker {
+            background: white;
+            border-radius: 12px;
+            padding: 20px;
+            margin-bottom: 20px;
+            box-shadow: 0 6px 20px rgba(0,0,0,0.08);
+        }
+        
+        .date-picker-header {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 25px;
+            gap: 15px;
+            flex-wrap: wrap;
+            flex-direction: column;
+        }
+        
+        .date-picker-controls {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            width: 100%;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            padding: 15px;
+            border-radius: 12px;
+            border: 2px solid rgba(102, 126, 234, 0.1);
+        }
+        
+        .date-picker-nav {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+        }
+        
+        .date-picker-nav button {
+            width: 42px;
+            height: 42px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 10px;
+            cursor: pointer;
+            font-size: 1.1em;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #667eea;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .date-picker-nav button::before {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.4s ease-out;
+        }
+        
+        .date-picker-nav button:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .date-picker-nav button:hover::before {
+            width: 100px;
+            height: 100px;
+        }
+        
+        .date-picker-nav button:active {
+            transform: scale(0.95);
+        }
+        
+        .date-picker-month {
+            font-size: 1.4em;
+            font-weight: 700;
+            color: #333;
+            text-align: center;
+            min-width: 150px;
+            padding: 12px 20px;
+            background: white;
+            border-radius: 10px;
+            border: 2px solid #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+            transition: all 0.3s ease-out;
+        }
+        
+        .date-picker-month:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 16px rgba(102, 126, 234, 0.2);
+        }
+        
+        .year-selector {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 15px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 16px 25px;
+            border-radius: 12px;
+            border: 2px solid transparent;
+            transition: all 0.3s ease-out;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.2);
+            width: 100%;
+            max-width: 280px;
+        }
+        
+        .year-selector:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 25px rgba(102, 126, 234, 0.3);
+        }
+        
+        .year-selector button {
+            width: 40px;
+            height: 40px;
+            border: 2px solid rgba(255, 255, 255, 0.4);
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 1em;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .year-selector button::before {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.4s ease-out;
+        }
+        
+        .year-selector button:hover {
+            background: rgba(255, 255, 255, 0.25);
+            border-color: white;
+            transform: scale(1.15);
+            box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
+        }
+        
+        .year-selector button:hover::before {
+            width: 80px;
+            height: 80px;
+        }
+        
+        .year-selector button:active {
+            transform: scale(0.95);
+        }
+        
+        .year-display {
+            font-weight: 700;
+            color: white;
+            min-width: 80px;
+            text-align: center;
+            font-size: 1.3em;
+            text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+            letter-spacing: 0.5px;
+        }
+        
+        .date-picker-weekdays {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+            margin-bottom: 12px;
+        }
+        
+        .date-picker-weekday {
+            text-align: center;
+            font-weight: 600;
+            color: #667eea;
+            font-size: 0.85em;
+            padding: 8px 0;
+        }
+        
+        .date-picker-days {
+            display: grid;
+            grid-template-columns: repeat(7, 1fr);
+            gap: 8px;
+        }
+        
+        .date-picker-day {
+            aspect-ratio: 1;
+            border: none;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            color: #333;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            font-size: 0.95em;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .date-picker-day::before {
+            content: '';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            width: 0;
+            height: 0;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.3s ease-out;
+        }
+        
+        .date-picker-day:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+        
+        .date-picker-day:hover::before {
+            width: 100%;
+            height: 100%;
+        }
+        
+        .date-picker-day.other-month {
+            color: #ccc;
+            background: #fafafa;
+        }
+        
+        .date-picker-day.today {
+            border-color: #667eea;
+            font-weight: 700;
+        }
+        
+        .date-picker-day.selected {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .date-picker-day.selected:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.4);
+        }
+        
+        .date-picker-day:active {
+            transform: scale(0.95);
+        }
+        
+        .date-picker-actions {
+            display: flex;
+            gap: 10px;
+            margin-top: 18px;
+        }
+        
+        .date-picker-actions button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease-out;
+            font-size: 0.95em;
+        }
+        
+        .date-picker-actions .btn-clear {
+            background: #f0f0f0;
+            color: #333;
+        }
+        
+        .date-picker-actions .btn-clear:hover {
+            background: #e0e0e0;
+            transform: translateY(-2px);
+        }
+        
+        .date-picker-actions .btn-confirm {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.2);
+        }
+        
+        .date-picker-actions .btn-confirm:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(102, 126, 234, 0.3);
+        }
+        
+        .date-picker-actions button:active {
+            transform: scale(0.98);
+        }
+        
+        .period-buttons {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+        
+        .period-btn {
+            padding: 10px 16px;
+            background: rgba(255,255,255,0.2);
+            color: white;
+            border: 2px solid rgba(255,255,255,0.3);
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 0.9em;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+        
+        .period-btn.active {
+            background: white;
+            color: #667eea;
+            border-color: white;
+            box-shadow: 0 6px 15px rgba(0,0,0,0.15);
+            transform: translateY(-2px);
+        }
+        
+        .period-btn:hover {
+            transform: translateY(-2px);
+            background: rgba(255,255,255,0.3);
+        }
+        
+        .period-btn:active {
+            transform: scale(0.98);
+        }
+        
+        .summary-items {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(120px, 1fr));
+            gap: 15px;
+        }
+        
+        .summary-item {
+            background: rgba(255,255,255,0.1);
+            padding: 18px;
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.2);
+            backdrop-filter: blur(10px);
+            transition: all 0.3s ease-out;
+            animation: slideUp 0.4s ease-out;
+        }
+        
+        .summary-item:hover {
+            background: rgba(255,255,255,0.15);
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+        
+        .summary-label {
+            font-size: 0.85em;
+            opacity: 0.9;
+            display: block;
+            margin-bottom: 8px;
+        }
+        
+        .summary-value {
+            font-size: 1.6em;
+            font-weight: 700;
+            display: block;
+        }
+        
+        .income-color {
+            color: #86efac;
+        }
+        
+        .expense-color {
+            color: #fca5a5;
+        }
+        
+        .net-color {
+            color: #fbbf24;
+        }
+        
+        /* ============ CHART SECTION ============ */
+        .chart-section {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            margin-bottom: 20px;
+            box-shadow: 0 8px 25px rgba(0,0,0,0.08);
+            border: 1px solid rgba(102, 126, 234, 0.1);
+            animation: scaleUp 0.4s ease-out 0.1s backwards;
+        }
+        
+        .chart-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+        
+        .chart-container {
+            position: relative;
+            height: 300px;
+            margin-bottom: 20px;
+        }
+        
+        /* ============ LIST SECTION ============ */
+        .list-section {
+            margin-bottom: 30px;
+        }
+        
+        .list-section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+        
+        .list-controls {
+            display: flex;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: nowrap;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.05) 0%, rgba(118, 75, 162, 0.05) 100%);
+            padding: 16px;
+            border-radius: 12px;
+            box-shadow: 0 6px 20px rgba(102, 126, 234, 0.1);
+            border: 2px solid rgba(102, 126, 234, 0.2);
+            align-items: center;
+            overflow-x: auto;
+        }
+        
+        .list-controls::-webkit-scrollbar {
+            height: 6px;
+        }
+        
+        .list-controls::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        
+        .list-controls::-webkit-scrollbar-thumb {
+            background: rgba(102, 126, 234, 0.3);
+            border-radius: 3px;
+        }
+        
+        .filter-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .filter-date-group {
+            display: flex;
+            gap: 8px;
+            align-items: center;
+            white-space: nowrap;
+            flex-shrink: 0;
+            background: white;
+            padding: 0;
+            border-radius: 0;
+            border: none;
+            transition: all 0.3s ease-out;
+        }
+        
+        .filter-date-group:hover {
+            border-color: transparent;
+            box-shadow: none;
+        }
+        
+        .filter-date-label {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 0.85em;
+            min-width: max-content;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        
+        .date-input-wrapper {
+            position: relative;
+            display: flex;
+            align-items: center;
+            background: white;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            padding: 10px 14px;
+            transition: all 0.3s ease-out;
+            flex-shrink: 0;
+            overflow: hidden;
+        }
+        
+        .date-input-wrapper::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            transition: left 0.5s ease-out;
+            z-index: 1;
+            pointer-events: none;
+        }
+        
+        .date-input-wrapper:hover {
+            border-color: #667eea;
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.15);
+            transform: translateY(-2px);
+        }
+        
+        .date-input-wrapper:hover::before {
+            left: 100%;
+        }
+        
+        .date-input-wrapper:active {
+            transform: scale(0.98) translateY(-1px);
+        }
+        
+        .date-input-wrapper input[type="date"] {
+            border: none;
+            background: transparent;
+            cursor: pointer;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.95em;
+            font-family: inherit;
+            outline: none;
+            min-width: 130px;
+            padding: 0;
+        }
+        
+        .date-input-wrapper input[type="date"]::-webkit-calendar-picker-indicator {
+            cursor: pointer;
+            border-radius: 4px;
+            opacity: 0.7;
+            filter: invert(0.8) hue-rotate(240deg) saturate(0.8);
+            margin-left: 8px;
+        }
+        
+        .date-input-wrapper input[type="date"]::-webkit-calendar-picker-indicator:hover {
+            opacity: 1;
+        }
+        
+        .filter-label {
+            font-weight: 600;
+            color: #667eea;
+            font-size: 0.9em;
+            min-width: max-content;
+        }
+        
+        .filter-controls {
+            display: flex;
+            gap: 6px;
+            align-items: center;
+        }
+        
+        .filter-controls button {
+            width: 32px;
+            height: 32px;
+            border: 2px solid #e0e0e0;
+            background: white;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.9em;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 600;
+            color: #667eea;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .filter-controls button::before {
+            content: '';
+            position: absolute;
+            width: 0;
+            height: 0;
+            background: rgba(102, 126, 234, 0.1);
+            border-radius: 50%;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            transition: all 0.4s ease-out;
+        }
+        
+        .filter-controls button:hover {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            border-color: #667eea;
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(102, 126, 234, 0.3);
+        }
+        
+        .filter-controls button:hover::before {
+            width: 70px;
+            height: 70px;
+        }
+        
+        .filter-controls button:active {
+            transform: scale(0.95);
+        }
+        
+        .filter-display {
+            padding: 6px 10px;
+            background: rgba(102, 126, 234, 0.08);
+            border: 2px solid #e0e0e0;
+            border-radius: 6px;
+            font-weight: 600;
+            color: #333;
+            font-size: 0.85em;
+            min-width: 60px;
+            text-align: center;
+            transition: all 0.3s ease-out;
+        }
+        
+        .filter-display:hover {
+            border-color: #667eea;
+            background: rgba(102, 126, 234, 0.12);
+        }
+        
+        .list-controls input[type="text"],
+        .list-controls select {
+            padding: 10px 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.9em;
+            transition: all 0.3s ease-out;
+            background: white;
+            font-family: inherit;
+            white-space: nowrap;
+            flex-shrink: 0;
+        }
+        
+        .list-controls input[type="text"]:focus,
+        .list-controls select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 3px rgba(102, 126, 234, 0.1);
+        }
+        
+        .list-controls input[type="text"] {
+            min-width: 180px;
+        }
+        
+        .list-controls select {
+            min-width: 140px;
+        }
+        
+        .transaction-list {
+            max-height: 500px;
+            overflow-y: auto;
+        }
+        
+        .transaction-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 16px;
+            background: white;
+            border-left: 5px solid #667eea;
+            margin-bottom: 12px;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            border: 1px solid rgba(102, 126, 234, 0.1);
+            animation: slideLeft 0.3s ease-out;
+        }
+        
+        .transaction-item:hover {
+            box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+            transform: translateX(5px);
+        }
+        
+        .transaction-item:active {
+            transform: scale(0.98) translateX(5px);
+        }
+        
+        .transaction-item.income {
+            border-left-color: #10b981;
+        }
+        
+        .transaction-item.expense {
+            border-left-color: #ef4444;
+        }
+        
+        .transaction-info {
+            flex: 1;
+        }
+        
+        .transaction-type {
+            font-size: 0.75em;
+            padding: 5px 10px;
+            border-radius: 8px;
+            display: inline-block;
+            margin-bottom: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+        
+        .transaction-type.income {
+            background: rgba(16, 185, 129, 0.15);
+            color: #059669;
+        }
+        
+        .transaction-type.expense {
+            background: rgba(239, 68, 68, 0.15);
+            color: #991b1b;
+        }
+        
+        .transaction-description {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 4px;
+        }
+        
+        .transaction-date {
+            font-size: 0.85em;
+            color: #999;
+        }
+        
+        .transaction-amount {
+            font-size: 1.2em;
+            font-weight: 700;
+            margin: 0 15px 0 0;
+            min-width: 100px;
+            text-align: right;
+        }
+        
+        .transaction-amount.income {
+            color: #10b981;
+        }
+        
+        .transaction-amount.expense {
+            color: #ef4444;
+        }
+        
+        .empty-message {
+            text-align: center;
+            padding: 40px 30px;
+            color: #999;
+            font-size: 1em;
+            background: white;
+            border-radius: 10px;
+            border: 2px dashed #e0e0e0;
+        }
+        
+        /* ============ CATEGORY SECTION ============ */
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 30px;
+        }
+        
+        .category-card {
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            border: 2px solid #e0e0e0;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .category-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: -100%;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, rgba(102, 126, 234, 0.1) 0%, rgba(118, 75, 162, 0.1) 100%);
+            transition: left 0.3s ease-out;
+            z-index: -1;
+        }
+        
+        .category-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(102, 126, 234, 0.15);
+            border-color: #667eea;
+        }
+        
+        .category-card:hover::before {
+            left: 0;
+        }
+        
+        .category-card.income {
+            border-left: 5px solid #10b981;
+        }
+        
+        .category-card.income:hover {
+            border-color: #10b981;
+        }
+        
+        .category-card.expense {
+            border-left: 5px solid #ef4444;
+        }
+        
+        .category-card.expense:hover {
+            border-color: #ef4444;
+        }
+        
+        .category-icon {
+            font-size: 2.5em;
+            margin-bottom: 10px;
+            display: block;
+        }
+        
+        .category-name {
+            font-weight: 700;
+            color: #333;
+            margin-bottom: 8px;
+            font-size: 1em;
+        }
+        
+        .category-amount {
+            font-size: 1.3em;
+            font-weight: 700;
+            margin-bottom: 10px;
+        }
+        
+        .category-amount.income {
+            color: #10b981;
+        }
+        
+        .category-amount.expense {
+            color: #ef4444;
+        }
+        
+        .category-actions {
+            display: flex;
+            gap: 8px;
+            margin-top: 12px;
+        }
+        
+        .category-actions button {
+            flex: 1;
+            padding: 8px;
+            border: none;
+            border-radius: 6px;
+            font-size: 0.85em;
+            cursor: pointer;
+            transition: all 0.3s ease-out;
+            font-weight: 600;
+        }
+        
+        .btn-edit {
+            background: #667eea;
+            color: white;
+        }
+        
+        .btn-edit:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+        
+        .btn-delete-cat {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .btn-delete-cat:hover {
+            background: #dc2626;
+            transform: translateY(-2px);
+        }
+        
+        .category-form {
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+            border: 2px solid rgba(102, 126, 234, 0.1);
+        }
+        
+        .category-form h3 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.3em;
+        }
+        
+        .category-form-row {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .category-form input,
+        .category-form select {
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 8px;
+            font-size: 0.95em;
+            transition: all 0.3s ease-out;
+            background: white;
+        }
+        
+        .category-form input:focus,
+        .category-form select:focus {
+            outline: none;
+            border-color: #667eea;
+            box-shadow: 0 0 0 4px rgba(102, 126, 234, 0.1);
+        }
+        
+        .category-form-buttons {
+            display: flex;
+            gap: 12px;
+        }
+        
+        .category-form-buttons button {
+            flex: 1;
+            padding: 12px;
+            border: none;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease-out;
+            font-size: 0.95em;
+        }
+        
+        .btn-add-category {
+            background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+            color: white;
+            box-shadow: 0 4px 12px rgba(16, 185, 129, 0.2);
+        }
+        
+        .btn-add-category:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 15px rgba(16, 185, 129, 0.3);
+        }
+        
+        .btn-cancel-category {
+            background: #e5e7eb;
+            color: #333;
+        }
+        
+        .btn-cancel-category:hover {
+            background: #d1d5db;
+        }
+        
+        /* ============ SCROLLBAR STYLING ============ */
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        
+        ::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+        
+        ::-webkit-scrollbar-thumb {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            border-radius: 10px;
+            transition: all 0.3s ease-out;
+        }
+        
+        ::-webkit-scrollbar-thumb:hover {
+            background: linear-gradient(135deg, #5568d3 0%, #6b3d94 100%);
+        }
+        
+        /* ============ RESPONSIVE DESIGN ============ */
+        @media (max-width: 768px) {
+            .app-container {
+                height: 100vh;
+            }
+            
+            .header {
+                padding: 12px 15px;
+            }
+            
+            .header h1 {
+                font-size: 1.4em;
+            }
+            
+            .nav-tabs {
+                padding: 0;
+            }
+            
+            .nav-tab {
+                padding: 10px 12px;
+                font-size: 0.85em;
+            }
+            
+            .main-content {
+                padding: 15px;
+            }
+            
+            .page {
+                padding: 15px;
+            }
+            
+            .form-section,
+            .summary-section,
+            .chart-section {
+                padding: 18px;
+            }
+            
+            .page-title {
+                font-size: 1.4em;
+            }
+            
+            .form-section h2 {
+                font-size: 1.2em;
+            }
+            
+            .type-buttons {
+                flex-direction: row;
+            }
+            
+            .period-buttons {
+                flex-direction: row;
+            }
+            
+            .summary-items {
+                grid-template-columns: 1fr;
+            }
+            
+            .list-controls {
+                flex-direction: column;
+            }
+            
+            .list-controls input,
+            .list-controls select {
+                min-width: 100%;
+            }
+            
+            .chart-container {
+                height: 250px;
+            }
+            
+            .transaction-list {
+                max-height: 400px;
+            }
+            
+            .date-picker-day {
+                font-size: 0.85em;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .header h1 {
+                font-size: 1.3em;
+            }
+            
+            .nav-tab {
+                padding: 10px 8px;
+                font-size: 0.8em;
+            }
+            
+            .btn-group {
+                flex-direction: column;
+            }
+            
+            .transaction-item {
+                flex-wrap: wrap;
+            }
+            
+            .transaction-amount {
+                width: 100%;
+                text-align: right;
+                margin: 10px 0 0 0;
+                order: 2;
+            }
+            
+            .btn-delete {
+                width: 100%;
+                order: 3;
+                margin-top: 10px;
+            }
+            
+            .date-picker-header {
+                gap: 5px;
+            }
+            
+            .date-picker-day {
+                font-size: 0.75em;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- ============ HEADER ============ -->
+        <div class="header">
+            <h1>💰 โปรแกรมรายรับรายจ่าย NADAYA</h1>
+        </div>
+        
+        <!-- ============ NAVIGATION TABS ============ -->
+        <div class="nav-tabs">
+            <button class="nav-tab active" onclick="switchPage('add')">📝 บันทึก</button>
+            <button class="nav-tab" onclick="switchPage('category')">🏷️ หมวดหมู่</button>
+            <button class="nav-tab" onclick="switchPage('summary')">📊 สรุป</button>
+            <button class="nav-tab" onclick="switchPage('chart')">📈 กราฟ</button>
+            <button class="nav-tab" onclick="switchPage('list')">📋 รายการ</button>
+        </div>
+        
+        <!-- ============ MAIN CONTENT ============ -->
+        <div class="main-content">
+            
+            <!-- ========== PAGE 1: ADD TRANSACTION ========== -->
+            <div class="page active" id="page-add">
+                <h2 class="page-title">📝 บันทึกรายรับ/รายจ่าย</h2>
+                
+                <div class="form-section">
+                    <h2>📌 ข้อมูลรายการ</h2>
+                    
+                    <div class="type-buttons">
+                        <button class="type-btn income active" onclick="setType('income')">💵 รายรับ</button>
+                        <button class="type-btn expense" onclick="setType('expense')">💸 รายจ่าย</button>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>📅 วันที่</label>
+                        <div class="date-input-wrapper" style="background: white; border: 2px solid #e0e0e0; border-radius: 10px; padding: 14px; transition: all 0.3s ease-out; width: 100%; max-width: 100%;">
+                            <input type="date" id="date" value="" style="width: 100%; border: none; background: transparent; cursor: pointer; font-weight: 600; color: #333; font-size: 1em; font-family: inherit; outline: none;">
+                        </div>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>🏷️ หมวดหมู่</label>
+                        <select id="category" style="width: 100%; padding: 14px 14px 14px 14px; border: 2px solid #e0e0e0; border-radius: 10px; font-size: 1em; font-weight: 500; transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1); background: white; font-family: inherit; appearance: none; background-image: url('data:image/svg+xml;utf8,<svg fill=\"%23667eea\" height=\"24\" viewBox=\"0 0 24 24\" width=\"24\" xmlns=\"http://www.w3.org/2000/svg\"><path d=\"M7 10l5 5 5-5z\"/></svg>'); background-repeat: no-repeat; background-position: right 12px center; background-size: 20px; padding-right: 40px; cursor: pointer;">
+                            <option value="">เลือกหมวดหมู่</option>
+                        </select>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>📝 รายละเอียด</label>
+                        <textarea id="description" placeholder="บรรยายรายรับ/รายจ่าย"></textarea>
+                    </div>
+                    
+                    <div class="form-group">
+                        <label>💵 จำนวนเงิน (บาท)</label>
+                        <input type="number" id="amount" placeholder="0.00" min="0" step="0.01">
+                    </div>
+                    
+                    <div class="btn-group">
+                        <button class="btn-submit" onclick="addTransaction()">✅ บันทึก</button>
+                        <button class="btn-reset" onclick="resetForm()">🔄 ล้าง</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ========== PAGE 2: CATEGORY ========== -->
+            <div class="page" id="page-category">
+                <h2 class="page-title">🏷️ จัดการหมวดหมู่</h2>
+                
+                <div class="category-form">
+                    <h3>➕ เพิ่มหมวดหมู่ใหม่</h3>
+                    
+                    <div class="category-form-row">
+                        <input type="text" id="catName" placeholder="ชื่อหมวดหมู่" maxlength="20">
+                        <input type="text" id="catIcon" placeholder="Icon (emoji)" maxlength="2" value="💰">
+                        <select id="catType">
+                            <option value="income">💵 รายรับ</option>
+                            <option value="expense">💸 รายจ่าย</option>
+                        </select>
+                    </div>
+                    
+                    <div class="category-form-buttons">
+                        <button class="btn-add-category" onclick="addCategory()">✅ เพิ่มหมวดหมู่</button>
+                        <button class="btn-cancel-category" onclick="resetCategoryForm()">🔄 ล้าง</button>
+                    </div>
+                </div>
+                
+                <div class="category-grid" id="incomeCategoryGrid"></div>
+                
+                <div class="category-grid" id="expenseCategoryGrid">
+                </div>
+            </div>
+            
+            <!-- ========== PAGE 3: SUMMARY ========== -->
+            <div class="page" id="page-summary">
+                <h2 class="page-title">📊 สรุปรายรับ/รายจ่าย</h2>
+                
+                <div class="summary-section">
+                    <div class="summary-title">⏰ เลือกช่วงเวลา</div>
+                    
+                    <div class="period-buttons">
+                        <button class="period-btn active" onclick="setSummaryPeriod('day')">📅 วันนี้</button>
+                        <button class="period-btn" onclick="setSummaryPeriod('week')">📆 สัปดาห์นี้</button>
+                        <button class="period-btn" onclick="setSummaryPeriod('month')">📋 เดือนนี้</button>
+                        <button class="period-btn" onclick="setSummaryPeriod('year')">📕 ปีนี้</button>
+                    </div>
+                    
+                    <!-- Custom Date Picker -->
+                    <div class="custom-date-picker" id="customDatePickerContainer">
+                        <div class="date-picker-header">
+                            <div class="date-picker-controls">
+                                <div class="date-picker-nav" style="margin-right: auto;">
+                                    <button onclick="prevMonth()" title="เดือนก่อนหน้า">◀</button>
+                                </div>
+                                
+                                <div class="date-picker-month" id="pickerMonth"></div>
+                                
+                                <div class="date-picker-nav" style="margin-left: auto;">
+                                    <button onclick="nextMonth()" title="เดือนถัดไป">▶</button>
+                                </div>
+                            </div>
+                            
+                            <div class="year-selector">
+                                <button onclick="prevYear()" title="ปีก่อนหน้า">◀</button>
+                                <span class="year-display" id="yearDisplay"></span>
+                                <button onclick="nextYear()" title="ปีถัดไป">▶</button>
+                            </div>
+                        </div>
+                        
+                        <div class="date-picker-weekdays">
+                            <div class="date-picker-weekday">อา</div>
+                            <div class="date-picker-weekday">จ</div>
+                            <div class="date-picker-weekday">อ</div>
+                            <div class="date-picker-weekday">พ</div>
+                            <div class="date-picker-weekday">พฤ</div>
+                            <div class="date-picker-weekday">ศ</div>
+                            <div class="date-picker-weekday">ส</div>
+                        </div>
+                        
+                        <div class="date-picker-days" id="calendarDays"></div>
+                        
+                        <div class="date-picker-actions">
+                            <button class="btn-clear" onclick="clearDateSelection()">🗑️ เคลียร์</button>
+                            <button class="btn-confirm" onclick="confirmDateSelection()">✅ ยืนยัน</button>
+                        </div>
+                    </div>
+                    
+                    <div class="summary-items">
+                        <div class="summary-item">
+                            <span class="summary-label">💵 รายรับ</span>
+                            <span class="summary-value income-color" id="totalIncome">฿0.00</span>
+                        </div>
+                        
+                        <div class="summary-item">
+                            <span class="summary-label">💸 รายจ่าย</span>
+                            <span class="summary-value expense-color" id="totalExpense">฿0.00</span>
+                        </div>
+                        
+                        <div class="summary-item">
+                            <span class="summary-label">💰 คงเหลือ</span>
+                            <span class="summary-value net-color" id="netAmount">฿0.00</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ========== PAGE 4: CHART ========== -->
+            <div class="page" id="page-chart">
+                <h2 class="page-title">📈 แนวโน้มรายรับ/รายจ่าย</h2>
+                
+                <div class="chart-section">
+                    <h2>📊 กราฟ 30 วันล่าสุด</h2>
+                    <div class="chart-container">
+                        <canvas id="trendChart"></canvas>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- ========== PAGE 5: TRANSACTION LIST ========== -->
+            <div class="page" id="page-list">
+                <h2 class="page-title">📋 ประวัติรายการ</h2>
+                
+                <div class="list-section">
+                    <div class="list-controls">
+                        <!-- ประเภท -->
+                        <div class="filter-group">
+                            <select id="typeFilter" onchange="applyFilters()" style="flex-shrink: 0;">
+                                <option value="">ทั้งหมด</option>
+                                <option value="income">💵 รายรับ</option>
+                                <option value="expense">💸 รายจ่าย</option>
+                            </select>
+                        </div>
+                        
+                        <!-- วัน เดือน ปี อยู่ด้วยกัน -->
+                        <div class="filter-date-group">
+                            <span class="filter-date-label">📅 วันที่</span>
+                            <div class="date-input-wrapper">
+                                <input type="date" id="dateFilter" onchange="applyFilters()">
+                            </div>
+                        </div>
+                    </div>
+                    
+                    <div class="transaction-list" id="transactionList">
+                        <div class="empty-message">ยังไม่มีรายการบันทึก</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        let transactions = [];
+        let categories = [];
+        let currentType = 'income';
+        let currentPeriod = 'day';
+        let trendChart = null;
+        let pickerDate = new Date();
+        let selectedDates = { start: null, end: null };
+        
+        // ตัวแปรตัวกรองหน้าประวัติรายการ
+        let listFilters = {
+            search: '',
+            type: '',
+            day: null,
+            month: null,
+            year: null
+        };
+        
+        // หมวดหมู่ค่าเริ่มต้น
+        const defaultCategories = [
+            { id: 1, name: 'เงินเดือน', icon: '💰', type: 'income' },
+            { id: 2, name: 'ค่าจ้าง', icon: '💵', type: 'income' },
+            { id: 3, name: 'บอนัส', icon: '🎁', type: 'income' },
+            { id: 4, name: 'อื่นๆ', icon: '💬', type: 'income' },
+            { id: 5, name: 'อาหาร', icon: '🍔', type: 'expense' },
+            { id: 6, name: 'เดินทาง', icon: '🚗', type: 'expense' },
+            { id: 7, name: 'บันเทิง', icon: '🎬', type: 'expense' },
+            { id: 8, name: 'ช้อปปิ้ง', icon: '🛍️', type: 'expense' },
+            { id: 9, name: 'สุขภาพ', icon: '🏥', type: 'expense' },
+            { id: 10, name: 'อื่นๆ', icon: '💬', type: 'expense' }
+        ];
+        
+        // ตั้งค่าวันที่ปัจจุบัน
+        document.getElementById('date').valueAsDate = new Date();
+        
+        function switchPage(page) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            
+            document.getElementById('page-' + page).classList.add('active');
+            event.target.classList.add('active');
+            
+            if (page === 'add') {
+                populateCategorySelect();
+            }
+            
+            if (page === 'category') {
+                renderCategoryGrids();
+            }
+            
+            if (page === 'summary') {
+                renderCalendar();
+            }
+            
+            if (page === 'chart') {
+                setTimeout(() => updateChart(), 100);
+            }
+        }
+        
+        function populateCategorySelect() {
+            const categorySelect = document.getElementById('category');
+            const currentValue = categorySelect.value;
+            
+            categorySelect.innerHTML = '<option value="">เลือกหมวดหมู่</option>';
+            
+            // เก็บแยกตามประเภท
+            const incomeCategories = categories.filter(c => c.type === 'income');
+            const expenseCategories = categories.filter(c => c.type === 'expense');
+            
+            // เพิ่ม optgroup สำหรับรายรับ
+            if (incomeCategories.length > 0) {
+                const incomeGroup = document.createElement('optgroup');
+                incomeGroup.label = '💵 รายรับ';
+                incomeCategories.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat.id;
+                    option.textContent = `${cat.icon} ${cat.name}`;
+                    incomeGroup.appendChild(option);
+                });
+                categorySelect.appendChild(incomeGroup);
+            }
+            
+            // เพิ่ม optgroup สำหรับรายจ่าย
+            if (expenseCategories.length > 0) {
+                const expenseGroup = document.createElement('optgroup');
+                expenseGroup.label = '💸 รายจ่าย';
+                expenseCategories.forEach(cat => {
+                    const option = document.createElement('option');
+                    option.value = cat.id;
+                    option.textContent = `${cat.icon} ${cat.name}`;
+                    expenseGroup.appendChild(option);
+                });
+                categorySelect.appendChild(expenseGroup);
+            }
+            
+            categorySelect.value = currentValue;
+        }
+        
+        function setType(type) {
+            currentType = type;
+            document.querySelectorAll('.type-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            populateCategorySelect();
+        }
+        
+        function addTransaction() {
+            const date = document.getElementById('date').value;
+            const category = document.getElementById('category').value;
+            const description = document.getElementById('description').value;
+            const amount = parseFloat(document.getElementById('amount').value);
+            
+            if (!date || !category || !description || !amount) {
+                alert('⚠️ กรุณากรอกข้อมูลให้ครบถ้วน');
+                return;
+            }
+            
+            transactions.push({
+                id: Date.now(),
+                date,
+                category,
+                description,
+                amount,
+                type: currentType,
+                createdAt: new Date()
+            });
+            
+            localStorage.setItem('transactions', JSON.stringify(transactions));
+            resetForm();
+            updateDisplay();
+            alert('✅ บันทึกสำเร็จ!');
+        }
+        
+        function resetForm() {
+            document.getElementById('date').valueAsDate = new Date();
+            document.getElementById('category').value = '';
+            document.getElementById('description').value = '';
+            document.getElementById('amount').value = '';
+            setType('income');
+            document.querySelectorAll('.type-btn')[0].classList.add('active');
+        }
+        
+        function deleteTransaction(id) {
+            if (confirm('⚠️ คุณแน่ใจว่าต้องการลบรายการนี้?')) {
+                transactions = transactions.filter(t => t.id !== id);
+                localStorage.setItem('transactions', JSON.stringify(transactions));
+                updateDisplay();
+                alert('✅ ลบสำเร็จ!');
+            }
+        }
+        
+        function setSummaryPeriod(period) {
+            currentPeriod = period;
+            document.querySelectorAll('.period-btn').forEach(btn => btn.classList.remove('active'));
+            event.target.classList.add('active');
+            updateSummary();
+        }
+        
+        function renderCalendar() {
+            const year = pickerDate.getFullYear();
+            const month = pickerDate.getMonth();
+            
+            const monthNames = ['มกราคม', 'กุมภาพันธ์', 'มีนาคม', 'เมษายน', 'พฤษภาคม', 'มิถุนายน',
+                             'กรกฎาคม', 'สิงหาคม', 'กันยายน', 'ตุลาคม', 'พฤศจิกายน', 'ธันวาคม'];
+            
+            document.getElementById('pickerMonth').textContent = `${monthNames[month]}`;
+            document.getElementById('yearDisplay').textContent = `${year + 543}`;
+            
+            const firstDay = new Date(year, month, 1).getDay();
+            const daysInMonth = new Date(year, month + 1, 0).getDate();
+            const daysInPrevMonth = new Date(year, month, 0).getDate();
+            
+            const daysContainer = document.getElementById('calendarDays');
+            daysContainer.innerHTML = '';
+            
+            // วันจากเดือนที่แล้ว
+            for (let i = firstDay - 1; i >= 0; i--) {
+                const btn = document.createElement('button');
+                btn.className = 'date-picker-day other-month';
+                btn.textContent = daysInPrevMonth - i;
+                daysContainer.appendChild(btn);
+            }
+            
+            // วันในเดือนปัจจุบัน
+            const today = new Date();
+            for (let i = 1; i <= daysInMonth; i++) {
+                const btn = document.createElement('button');
+                btn.className = 'date-picker-day';
+                btn.textContent = i;
+                
+                const date = new Date(year, month, i);
+                const dateStr = date.toISOString().split('T')[0];
+                
+                if (date.toDateString() === today.toDateString()) {
+                    btn.classList.add('today');
+                }
+                
+                if (selectedDates.start && selectedDates.end) {
+                    if (date >= new Date(selectedDates.start) && date <= new Date(selectedDates.end)) {
+                        btn.classList.add('selected');
+                    }
+                } else if (selectedDates.start && dateStr === selectedDates.start) {
+                    btn.classList.add('selected');
+                }
+                
+                btn.addEventListener('click', () => selectDate(dateStr));
+                daysContainer.appendChild(btn);
+            }
+            
+            // วันจากเดือนหน้า
+            const totalCells = daysContainer.children.length;
+            for (let i = 1; i <= (42 - totalCells); i++) {
+                const btn = document.createElement('button');
+                btn.className = 'date-picker-day other-month';
+                btn.textContent = i;
+                daysContainer.appendChild(btn);
+            }
+        }
+        
+        function prevMonth() {
+            pickerDate.setMonth(pickerDate.getMonth() - 1);
+            renderCalendar();
+        }
+        
+        function nextMonth() {
+            pickerDate.setMonth(pickerDate.getMonth() + 1);
+            renderCalendar();
+        }
+        
+        function prevYear() {
+            pickerDate.setFullYear(pickerDate.getFullYear() - 1);
+            renderCalendar();
+        }
+        
+        function nextYear() {
+            pickerDate.setFullYear(pickerDate.getFullYear() + 1);
+            renderCalendar();
+        }
+        
+        function selectDate(dateStr) {
+            if (!selectedDates.start) {
+                selectedDates.start = dateStr;
+            } else if (!selectedDates.end && dateStr >= selectedDates.start) {
+                selectedDates.end = dateStr;
+            } else {
+                selectedDates.start = dateStr;
+                selectedDates.end = null;
+            }
+            renderCalendar();
+        }
+        
+        function clearDateSelection() {
+            selectedDates = { start: null, end: null };
+            renderCalendar();
+        }
+        
+        function confirmDateSelection() {
+            if (selectedDates.start) {
+                currentPeriod = 'custom';
+                updateSummary();
+            }
+        }
+        
+        function getDateRange() {
+            const now = new Date();
+            let start = new Date(now);
+            
+            if (currentPeriod === 'custom' && selectedDates.start) {
+                start = new Date(selectedDates.start);
+            } else {
+                switch(currentPeriod) {
+                    case 'day':
+                        start.setHours(0, 0, 0, 0);
+                        break;
+                    case 'week':
+                        start.setDate(now.getDate() - now.getDay());
+                        start.setHours(0, 0, 0, 0);
+                        break;
+                    case 'month':
+                        start.setDate(1);
+                        start.setHours(0, 0, 0, 0);
+                        break;
+                    case 'year':
+                        start.setMonth(0, 1);
+                        start.setHours(0, 0, 0, 0);
+                        break;
+                }
+            }
+            
+            return start;
+        }
+        
+        function getDateRangeEnd() {
+            if (currentPeriod === 'custom' && selectedDates.end) {
+                const end = new Date(selectedDates.end);
+                end.setHours(23, 59, 59, 999);
+                return end;
+            }
+            return new Date();
+        }
+        
+        function updateSummary() {
+            const start = getDateRange();
+            const end = getDateRangeEnd();
+            const filtered = transactions.filter(t => {
+                const tDate = new Date(t.date);
+                return tDate >= start && tDate <= end;
+            });
+            
+            const income = filtered.filter(t => t.type === 'income').reduce((sum, t) => sum + t.amount, 0);
+            const expense = filtered.filter(t => t.type === 'expense').reduce((sum, t) => sum + t.amount, 0);
+            const net = income - expense;
+            
+            document.getElementById('totalIncome').textContent = '฿' + income.toFixed(2);
+            document.getElementById('totalExpense').textContent = '฿' + expense.toFixed(2);
+            document.getElementById('netAmount').textContent = '฿' + net.toFixed(2);
+        }
+        
+        function updateTransactionList(dataToShow = transactions) {
+            const list = document.getElementById('transactionList');
+            
+            if (dataToShow.length === 0) {
+                list.innerHTML = '<div class="empty-message">ไม่พบรายการที่ค้นหา</div>';
+                return;
+            }
+            
+            const sorted = [...dataToShow].sort((a, b) => new Date(b.date) - new Date(a.date));
+            
+            list.innerHTML = sorted.map((t, index) => `
+                <div class="transaction-item ${t.type}" style="animation-delay: ${index * 0.05}s">
+                    <div class="transaction-info">
+                        <div class="transaction-type ${t.type}">
+                            ${t.type === 'income' ? '💵 รายรับ' : '💸 รายจ่าย'}
+                        </div>
+                        <div class="transaction-description">${t.category} - ${t.description}</div>
+                        <div class="transaction-date">${new Date(t.date).toLocaleDateString('th-TH', {
+                            year: 'numeric',
+                            month: 'long',
+                            day: 'numeric'
+                        })}</div>
+                    </div>
+                    <div class="transaction-amount ${t.type}">
+                        ${t.type === 'income' ? '+' : '-'}฿${t.amount.toFixed(2)}
+                    </div>
+                    <button class="btn-delete" onclick="deleteTransaction(${t.id})">🗑️</button>
+                </div>
+            `).join('');
+        }
+        
+        function applyFilters() {
+            const type = document.getElementById('typeFilter').value;
+            const dateFilter = document.getElementById('dateFilter').value;
+            
+            let filtered = transactions;
+            
+            // ตัวกรองประเภท
+            if (type) {
+                filtered = filtered.filter(t => t.type === type);
+            }
+            
+            // ตัวกรองวันที่
+            if (dateFilter) {
+                filtered = filtered.filter(t => t.date === dateFilter);
+            }
+            
+            updateTransactionList(filtered);
+        }
+        
+        function updateChart() {
+            const last30Days = [];
+            const dailyIncome = {};
+            const dailyExpense = {};
+            
+            for (let i = 29; i >= 0; i--) {
+                const date = new Date();
+                date.setDate(date.getDate() - i);
+                const dateStr = date.toISOString().split('T')[0];
+                last30Days.push(dateStr);
+                dailyIncome[dateStr] = 0;
+                dailyExpense[dateStr] = 0;
+            }
+            
+            transactions.forEach(t => {
+                if (dailyIncome.hasOwnProperty(t.date)) {
+                    if (t.type === 'income') {
+                        dailyIncome[t.date] += t.amount;
+                    } else {
+                        dailyExpense[t.date] += t.amount;
+                    }
+                }
+            });
+            
+            const incomeData = last30Days.map(date => dailyIncome[date]);
+            const expenseData = last30Days.map(date => dailyExpense[date]);
+            const labels = last30Days.map(date => {
+                const d = new Date(date);
+                return d.toLocaleDateString('th-TH', { month: 'short', day: 'numeric' });
+            });
+            
+            const ctx = document.getElementById('trendChart');
+            if (!ctx) return;
+            
+            const canvasCtx = ctx.getContext('2d');
+            
+            if (trendChart) {
+                trendChart.destroy();
+            }
+            
+            trendChart = new Chart(canvasCtx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [
+                        {
+                            label: 'รายรับ',
+                            data: incomeData,
+                            borderColor: '#10b981',
+                            backgroundColor: 'rgba(16, 185, 129, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            borderWidth: 3,
+                            pointRadius: 5,
+                            pointBackgroundColor: '#10b981',
+                            pointBorderColor: 'white',
+                            pointBorderWidth: 2,
+                            pointHoverRadius: 7,
+                            pointHoverBorderWidth: 3
+                        },
+                        {
+                            label: 'รายจ่าย',
+                            data: expenseData,
+                            borderColor: '#ef4444',
+                            backgroundColor: 'rgba(239, 68, 68, 0.1)',
+                            tension: 0.4,
+                            fill: true,
+                            borderWidth: 3,
+                            pointRadius: 5,
+                            pointBackgroundColor: '#ef4444',
+                            pointBorderColor: 'white',
+                            pointBorderWidth: 2,
+                            pointHoverRadius: 7,
+                            pointHoverBorderWidth: 3
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            display: true,
+                            position: 'top',
+                            labels: {
+                                font: { size: 13, weight: 'bold' },
+                                color: '#333',
+                                padding: 20,
+                                usePointStyle: true,
+                                pointStyle: 'circle'
+                            }
+                        }
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            ticks: { 
+                                color: '#666', 
+                                font: { size: 12 },
+                                callback: function(value) {
+                                    return '฿' + value;
+                                }
+                            },
+                            grid: { 
+                                color: '#f0f0f0',
+                                drawTicks: false
+                            }
+                        },
+                        x: {
+                            ticks: { 
+                                color: '#666', 
+                                font: { size: 12 },
+                                maxRotation: 45,
+                                minRotation: 0
+                            },
+                            grid: { display: false }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+        }
+        
+        function updateDisplay() {
+            updateSummary();
+            updateTransactionList();
+            renderCategoryGrids();
+            populateCategorySelect();
+        }
+        
+        function loadData() {
+            const saved = localStorage.getItem('transactions');
+            if (saved) {
+                transactions = JSON.parse(saved);
+                updateDisplay();
+            }
+            
+            const savedCategories = localStorage.getItem('categories');
+            if (savedCategories) {
+                categories = JSON.parse(savedCategories);
+            } else {
+                categories = [...defaultCategories];
+                localStorage.setItem('categories', JSON.stringify(categories));
+            }
+            
+            renderCategoryGrids();
+            populateCategorySelect();
+        }
+        
+        function addCategory() {
+            const name = document.getElementById('catName').value;
+            const icon = document.getElementById('catIcon').value;
+            const type = document.getElementById('catType').value;
+            
+            if (!name || !icon) {
+                alert('⚠️ กรุณากรอกชื่อและ Icon');
+                return;
+            }
+            
+            const newCategory = {
+                id: Date.now(),
+                name,
+                icon,
+                type
+            };
+            
+            categories.push(newCategory);
+            localStorage.setItem('categories', JSON.stringify(categories));
+            resetCategoryForm();
+            renderCategoryGrids();
+            alert('✅ เพิ่มหมวดหมู่สำเร็จ!');
+        }
+        
+        function resetCategoryForm() {
+            document.getElementById('catName').value = '';
+            document.getElementById('catIcon').value = '💰';
+            document.getElementById('catType').value = 'income';
+        }
+        
+        function deleteCategory(id) {
+            if (confirm('⚠️ คุณแน่ใจว่าต้องการลบหมวดหมู่นี้?')) {
+                categories = categories.filter(c => c.id !== id);
+                localStorage.setItem('categories', JSON.stringify(categories));
+                renderCategoryGrids();
+                alert('✅ ลบสำเร็จ!');
+            }
+        }
+        
+        function getCategoryAmount(categoryId) {
+            return transactions
+                .filter(t => t.category === categoryId.toString())
+                .reduce((sum, t) => sum + t.amount, 0);
+        }
+        
+        function renderCategoryGrids() {
+            const incomeGrid = document.getElementById('incomeCategoryGrid');
+            const expenseGrid = document.getElementById('expenseCategoryGrid');
+            
+            const incomeCategories = categories.filter(c => c.type === 'income');
+            const expenseCategories = categories.filter(c => c.type === 'expense');
+            
+            incomeGrid.innerHTML = incomeCategories.map(cat => `
+                <div class="category-card income">
+                    <span class="category-icon">${cat.icon}</span>
+                    <div class="category-name">${cat.name}</div>
+                    <div class="category-amount income">฿${getCategoryAmount(cat.id).toFixed(2)}</div>
+                    <div class="category-actions">
+                        <button class="btn-delete-cat" onclick="deleteCategory(${cat.id})">🗑️ ลบ</button>
+                    </div>
+                </div>
+            `).join('');
+            
+            expenseGrid.innerHTML = expenseCategories.map(cat => `
+                <div class="category-card expense">
+                    <span class="category-icon">${cat.icon}</span>
+                    <div class="category-name">${cat.name}</div>
+                    <div class="category-amount expense">฿${getCategoryAmount(cat.id).toFixed(2)}</div>
+                    <div class="category-actions">
+                        <button class="btn-delete-cat" onclick="deleteCategory(${cat.id})">🗑️ ลบ</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+        
+        loadData();
+    </script>
+</body>
+</html>
